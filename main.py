@@ -28,6 +28,26 @@ def 읽기(경로):
     return 행들
 
 
+def 분으로_바꾸기(원값):
+    """운동 시간 문자열을 분 단위 정수로 바꾼다.
+
+    "55"      → 55   (단위가 없으면 분으로 본다)
+    "55분"    → 55
+    "1.7시간" → 102  (시간은 60 을 곱해 분으로 바꾼다)
+    숫자로 읽을 수 없으면 ("inf시간" 같은 무한대 포함) ValueError 를 낸다.
+    """
+    글 = 원값.strip()
+    if 글.endswith("시간"):
+        try:
+            return round(float(글[:-2]) * 60)
+        except OverflowError:
+            # "inf시간" 처럼 무한대는 정수로 못 바꾼다 → 숫자가 아닌 값으로 본다
+            raise ValueError("운동 시간으로 읽을 수 없는 값: %s" % 원값)
+    if 글.endswith("분"):
+        글 = 글[:-1]
+    return int(글)
+
+
 def 정제(행들, 설정):
     """쓸 수 없는 행을 걸러 내고 (날짜, 분류, 수치) 목록으로 바꾼다."""
     남김 = []
@@ -42,7 +62,7 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            값 = 분으로_바꾸기(원값)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue

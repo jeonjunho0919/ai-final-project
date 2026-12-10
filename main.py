@@ -153,11 +153,16 @@ def 결과_저장하기(남김, 설정):
     파일이름 = "결과_%s.csv" % 설정["이름"]
     합계, 건수, 최대 = 종목별_합계_건수_최댓값(남김)
 
-    with open(파일이름, "w", encoding="utf-8-sig", newline="") as f:
-        쓰기 = csv.writer(f)
-        쓰기.writerow(["종목", "총 시간(%s)" % 단위, "횟수(회)", "최장 시간(%s)" % 단위])
-        for 분류 in sorted(합계, key=lambda k: -합계[k]):     # 화면처럼 합계 큰 순서
-            쓰기.writerow([분류, 합계[분류], 건수[분류], 최대[분류]])
+    try:
+        with open(파일이름, "w", encoding="utf-8-sig", newline="") as f:
+            쓰기 = csv.writer(f)
+            쓰기.writerow(["종목", "총 시간(%s)" % 단위, "횟수(회)", "최장 시간(%s)" % 단위])
+            for 분류 in sorted(합계, key=lambda k: -합계[k]):     # 화면처럼 합계 큰 순서
+                쓰기.writerow([분류, 합계[분류], 건수[분류], 최대[분류]])
+    except PermissionError:
+        # 엑셀 등에서 파일을 열어 두면 윈도우가 파일을 잠가서 쓸 수 없다
+        raise SystemExit("\n결과 파일이 다른 프로그램(엑셀 등)에 열려 있어: %s\n닫고 다시 돌려줘"
+                         % 파일이름)
     return 파일이름
 
 

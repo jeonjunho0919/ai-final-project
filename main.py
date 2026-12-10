@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import sys
 
 import config
 
@@ -120,7 +121,16 @@ def 분석하고_출력하기(남김, 설정):
 
 
 def main():
-    설정 = config.설정()
+    # sys.argv 는 명령에 적은 단어들의 목록이다 ([0] 은 main.py 자신)
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]               # python main.py 운동기록 → "운동기록"
+    else:
+        이름 = config.사용할_도메인       # 안 적었으면 config 에 적힌 값을 쓴다
+    # 없는 이름이나 오타면 KeyError 대신 쓸 수 있는 이름을 알려 주고 멈춘다
+    if 이름 not in config.DOMAINS:
+        raise SystemExit("없는 데이터 이름이야: %s\n쓸 수 있는 이름: %s"
+                         % (이름, ", ".join(config.DOMAINS)))
+    설정 = config.DOMAINS[이름]
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
